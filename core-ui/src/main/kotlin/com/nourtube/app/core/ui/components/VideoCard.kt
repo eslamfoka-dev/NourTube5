@@ -72,7 +72,12 @@ fun VideoCard(
             .fillMaxWidth()
             .videoCardGestures(onClick = onClick, onLongClick = onLongPress),
     ) {
-        Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(MaterialTheme.shapes.medium),
+        ) {
             // `AsyncImage` already renders nothing for a blank/invalid `thumbnailUrl` (the
             // defensive fallback value for a video with no usable thumbnail).
             AsyncImage(
@@ -112,7 +117,7 @@ fun VideoCard(
                         .align(Alignment.BottomStart)
                         .fillMaxWidth(watchedFraction.coerceIn(0f, 1f))
                         .height(3.dp)
-                        .background(Color(0xFFE53935)),
+                        .background(MaterialTheme.colorScheme.primary),
                 )
             }
         }
