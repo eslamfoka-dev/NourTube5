@@ -144,6 +144,21 @@ class PlayerLibraryBridge @Inject constructor(
         .map { it.autoQueueEnabled }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    /**
+     * NourTube 5 "Listening Mode": when on, videos opened in the player start in the existing
+     * audio-only Music player mode (video track disabled, black low-power card). Exposed to the
+     * Services hub switch and to `PlayerScreen` (as a plain Boolean param) from here, so `:player`
+     * still never depends on `:library-api`.
+     */
+    val listeningModeDefault: StateFlow<Boolean> = playerPrefsRepository.prefs
+        .map { it.listeningModeDefault }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** Persists the Listening Mode default (Services hub switch). */
+    fun setListeningModeDefault(enabled: Boolean) {
+        viewModelScope.launch { playerPrefsRepository.update { it.copy(listeningModeDefault = enabled) } }
+    }
+
     /** Persists the "Screen" row's tap-to-cycle selection. */
     fun onSelectResizeMode(mode: ResizeMode) {
         viewModelScope.launch { playerPrefsRepository.update { it.copy(resizeMode = mode.toPlayerResizeMode()) } }
