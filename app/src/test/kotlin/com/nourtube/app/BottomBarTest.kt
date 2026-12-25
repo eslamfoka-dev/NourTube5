@@ -40,8 +40,11 @@ class BottomBarTest {
     }
 
     @Test
-    fun `the bar has four tabs spelling NOUR`() {
-        assertEquals(listOf("home", "browser", "tiktok", "iptv"), BOTTOM_BAR_TAB_ROUTES)
+    fun `the bar has the five NourTube 5 tabs`() {
+        assertEquals(
+            listOf("home", "subscriptions", "library", "iptv", "services"),
+            BOTTOM_BAR_TAB_ROUTES,
+        )
     }
 
     /** Removing the tab must not orphan the route: old deep links still have somewhere to land. */
