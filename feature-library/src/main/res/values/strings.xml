@@ -13,6 +13,7 @@
     <string name="lib_liked_videos">Liked videos</string>
     <string name="lib_video_count">%1$d Videos</string>
     <string name="lib_downloads">Downloads</string>
+    <string name="lib_download_all">Download all</string>
     <string name="lib_playlists">Playlists</string>
     <string name="lib_see_all">See all</string>
     <string name="lib_new_playlist">New playlist</string>
