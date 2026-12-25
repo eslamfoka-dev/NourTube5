@@ -61,4 +61,11 @@
     <string name="cui_voice_prompt">تحدّث للبحث</string>
     <string name="cui_voice_unavailable">لا يوجد تطبيق بحث صوتي على هذا الهاتف. لا يزال بإمكانك الإملاء: اضغط على مربع البحث ثم على أيقونة الميكروفون في لوحة المفاتيح.</string>
     <string name="cui_ok">حسنًا</string>
+    <!-- NourTube 5: unified Empty / Error / Offline states + downloads shortcut. -->
+    <string name="cui_retry">إعادة المحاولة</string>
+    <string name="cui_empty_default">لا يوجد شيء هنا بعد</string>
+    <string name="cui_error_title">حدث خطأ ما</string>
+    <string name="cui_offline_title">لا يوجد اتصال بالإنترنت</string>
+    <string name="cui_offline_message">تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="cui_downloads">التنزيلات</string>
 </resources>
