@@ -61,4 +61,11 @@
     <string name="cui_voice_prompt">Speak to search</string>
     <string name="cui_voice_unavailable">This phone has no voice search app installed. You can still dictate: tap the search box, then press the mic on your keyboard.</string>
     <string name="cui_ok">OK</string>
+    <!-- NourTube 5: unified Empty / Error / Offline states + downloads shortcut. -->
+    <string name="cui_retry">Retry</string>
+    <string name="cui_empty_default">Nothing here yet</string>
+    <string name="cui_error_title">Something went wrong</string>
+    <string name="cui_offline_title">You are offline</string>
+    <string name="cui_offline_message">Check your connection and try again.</string>
+    <string name="cui_downloads">Downloads</string>
 </resources>
