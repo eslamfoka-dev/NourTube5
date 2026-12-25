@@ -16,7 +16,11 @@ import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.DataSaverOn
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.MusicVideo
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -28,6 +32,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -77,6 +82,13 @@ fun ServicesScreen(
     onOpenFootball: () -> Unit,
     onOpenCast: () -> Unit,
     onOpenSettingsSection: (SettingsSection) -> Unit,
+    // NourTube 5: the Browser and TikTok doors (their bottom-bar tabs are gone), the Smart
+    // Offline Bundle door, and the Listening Mode default switch.
+    onOpenBrowser: () -> Unit = {},
+    onOpenTikTok: () -> Unit = {},
+    onOpenOfflineBundle: () -> Unit = {},
+    listeningModeEnabled: Boolean = false,
+    onToggleListeningMode: (Boolean) -> Unit = {},
 ) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -86,6 +98,42 @@ fun ServicesScreen(
             stringResource(R.string.nav_services),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
+        )
+
+        // NourTube 5: the Browser group — the browser's tab is gone, this is its door.
+        ServicesGroupLabel(stringResource(R.string.services_group_browser))
+        ServiceCard(
+            icon = Icons.Filled.Language,
+            title = stringResource(R.string.nav_browser),
+            subtitle = stringResource(R.string.services_browser_note),
+            onClick = onOpenBrowser,
+        )
+
+        // NourTube 5: the TikTok group — same story, the feed lives here now.
+        ServicesGroupLabel(stringResource(R.string.services_group_tiktok))
+        ServiceCard(
+            icon = Icons.Filled.MusicVideo,
+            title = stringResource(R.string.services_tiktok_title),
+            subtitle = stringResource(R.string.services_tiktok_note),
+            onClick = onOpenTikTok,
+        )
+
+        // NourTube 5: the two new smart services. Listening Mode is a real persisted player
+        // preference (PlayerPrefs.listeningModeDefault via :app's bridge); the Offline Bundle is
+        // a door into the existing Download Manager — neither re-implements anything.
+        ServicesGroupLabel(stringResource(R.string.services_group_smart))
+        ServiceSwitchCard(
+            icon = Icons.Filled.Headphones,
+            title = stringResource(R.string.services_listening_title),
+            subtitle = stringResource(R.string.services_listening_note),
+            checked = listeningModeEnabled,
+            onToggle = onToggleListeningMode,
+        )
+        ServiceCard(
+            icon = Icons.Filled.Download,
+            title = stringResource(R.string.services_offline_title),
+            subtitle = stringResource(R.string.services_offline_note),
+            onClick = onOpenOfflineBundle,
         )
 
         ServicesGroupLabel(stringResource(R.string.services_group_support))
@@ -230,6 +278,42 @@ private fun ServiceCard(
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 )
             }
+        }
+    }
+}
+
+/** A service with an on/off switch instead of a navigation tap (NourTube 5's Listening Mode). */
+@Composable
+private fun ServiceSwitchCard(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    val cardDescription = stringResource(R.string.services_card_cd, title, subtitle)
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onToggle(!checked) }
+            .semantics { contentDescription = cardDescription },
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f).compositeOver(MaterialTheme.colorScheme.surface)),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                )
+            }
+            Switch(checked = checked, onCheckedChange = onToggle)
         }
     }
 }
