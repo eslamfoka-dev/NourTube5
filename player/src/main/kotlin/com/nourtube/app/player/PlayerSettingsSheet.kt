@@ -258,7 +258,7 @@ private fun CaptionsSettingsRow(
     )
 }
 
-/** The "Timer" row: Off/15/30/45-minute menu, showing [SleepTimerOption.label] as the current selection. */
+/** The "Timer" row: Off/15/30/45/60-minute + End-of-video menu, showing [SleepTimerOption.label] as the current selection. */
 @Composable
 private fun SleepTimerSettingsRow(selectedMinutes: Int?, onSelect: (Int?) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
