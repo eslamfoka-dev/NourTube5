@@ -23,7 +23,7 @@ android {
         resourceConfigurations += listOf("en", "ar")
 
         versionCode = (project.findProperty("ciVersionCode") as String?)?.toIntOrNull() ?: 94
-        versionName = "1.18.0"
+        versionName = "2.0.0"
     }
     buildFeatures { compose = true }
 
@@ -120,7 +120,7 @@ android {
             // other in the outputs folder — and so it's obvious which file is which when sharing one.
             val flavor = flavorName.replaceFirstChar { it.uppercase() }
             (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
-                if (abi != null) "NourTube4-$flavor-$abi.apk" else "NourTube4-$flavor.apk"
+                if (abi != null) "NourTube5-$flavor-$abi.apk" else "NourTube5-$flavor.apk"
         }
     }
     // Self-signed release signing (personal-use app, sideloaded — not a store upload). The
@@ -149,12 +149,12 @@ android {
         // Debug builds install NEXT TO the real app as "NourTube Dev" (own package, own data), so a
         // test build never needs the owner's signed NourTube uninstalled. Releases are unaffected.
         debug {
-            // NourTube 4 identity (2026-12-25): its own package so it installs NEXT TO NourTube2/3
+            // NourTube 5 identity (2026-12-25): its own package so it installs NEXT TO NourTube2/3/4
             // instead of replacing them, and its own display name. Auto-update is OFF: the only
             // update feed that exists points at NourTube2 APKs (a different package), and this
             // build must never try to install one over itself.
-            applicationIdSuffix = ".nourtube4"
-            resValue("string", "app_name", "NourTube 4")
+            applicationIdSuffix = ".nourtube5"
+            resValue("string", "app_name", "NourTube 5")
             resValue("bool", "auto_update_enabled", "false")
             resValue("string", "update_config_url",
                 "https://raw.githubusercontent.com/Eslamfoka/NourTube2-apk/main/update.json")
@@ -166,8 +166,8 @@ android {
             // feed - never the original app's package or feed. The first R8 smoke test caught
             // the miss: the release APK installed as com.nourtube.app and could not be launched
             // as NourTube2 at all.
-            applicationIdSuffix = ".nourtube4"
-            resValue("string", "app_name", "NourTube 4")
+            applicationIdSuffix = ".nourtube5"
+            resValue("string", "app_name", "NourTube 5")
             resValue("bool", "auto_update_enabled", "false")
             resValue("string", "update_config_url",
                 "https://raw.githubusercontent.com/Eslamfoka/NourTube2-apk/main/update.json")
