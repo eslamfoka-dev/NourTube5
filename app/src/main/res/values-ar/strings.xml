@@ -48,6 +48,16 @@
     <string name="whatsapp_text_capture_label">نور تيوب — حافظ الحالات النصية في واتساب</string>
     <string name="whatsapp_text_capture_description">يتيح لنور تيوب حفظ الحالات النصية في واتساب (المنشورات النصية ذات الخلفية الملوّنة). واتساب لا يحفظ هذه الحالات كملفات، لذلك يقرأ نور تيوب النص من الشاشة أثناء عرضك للحالة، وفقط أثناء استخدامك لواتساب. لا يتم رفع أي شيء. يمكنك إيقاف هذا في أي وقت.</string>
     <string name="nav_services">الخدمات</string>
+    <string name="services_group_browser">المتصفح</string>
+    <string name="services_browser_note">تصفح أي موقع وافتح فيديوهاته في مشغّل نورتيوب.</string>
+    <string name="services_group_tiktok">تيك توك</string>
+    <string name="services_tiktok_title">فيديوهات تيك توك</string>
+    <string name="services_tiktok_note">خلاصة الفيديوهات القصيرة العمودية، مع التنزيل والمشاركة.</string>
+    <string name="services_group_smart">خدمات ذكية</string>
+    <string name="services_listening_title">وضع الاستماع</string>
+    <string name="services_listening_note">الفيديوهات الجديدة تُفتح كصوت فقط — شاشة سوداء موفّرة للطاقة توفّر البطارية والبيانات. ويمكنك تبديل أي فيديو يعمل من المشغّل نفسه.</string>
+    <string name="services_offline_title">حزمة أوفلاين ذكية</string>
+    <string name="services_offline_note">كل تنزيلاتك في مكان واحد — شوف ما يعمل أو متوقف أو فشل وأدر كل شيء. وقوائم التشغيل فيها «تنزيل الكل» بضغطة واحدة.</string>
     <string name="services_group_support">الدعم</string>
     <string name="services_report_title">الإبلاغ عن مشكلة</string>
     <string name="services_report_note">أرسل وصفًا ولقطة شاشة إلى المالك.</string>
