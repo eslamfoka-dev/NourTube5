@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -48,6 +49,9 @@ fun PlaylistDetailScreen(
     onVideoClick: (String) -> Unit,
     onVideoOptions: (Video) -> Unit,
     onBack: () -> Unit,
+    // NourTube 5 (Smart Offline Bundle): one-tap download of every video in the playlist. Wired
+    // by :app to the real DownloadManager; defaults to a no-op for previews/tests.
+    onDownloadAll: (List<Video>) -> Unit = {},
 ) {
     val playlist by viewModel.playlist.collectAsStateWithLifecycle()
     var showRenameDialog by remember { mutableStateOf(false) }
@@ -73,6 +77,11 @@ fun PlaylistDetailScreen(
                 )
                 IconButton(onClick = { showRenameDialog = true }) {
                     Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.lib_rename_playlist))
+                }
+                if (playlist?.videos?.isNotEmpty() == true) {
+                    IconButton(onClick = { onDownloadAll(playlist?.videos.orEmpty()) }) {
+                        Icon(Icons.Filled.Download, contentDescription = stringResource(R.string.lib_download_all))
+                    }
                 }
                 IconButton(onClick = { showDeleteDialog = true }) {
                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.lib_delete_playlist))
