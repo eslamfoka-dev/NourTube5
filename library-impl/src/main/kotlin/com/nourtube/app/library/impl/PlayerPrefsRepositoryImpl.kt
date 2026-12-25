@@ -21,6 +21,7 @@ internal val KEY_BRIGHTNESS_GESTURE_ENABLED = booleanPreferencesKey("player_brig
 internal val KEY_ZOOM_GESTURE_ENABLED = booleanPreferencesKey("player_zoom_gesture_enabled")
 internal val KEY_HOLD_SPEED = stringPreferencesKey("player_hold_speed")
 internal val KEY_AUTO_QUEUE_ENABLED = booleanPreferencesKey("player_auto_queue_enabled")
+internal val KEY_LISTENING_MODE_DEFAULT = booleanPreferencesKey("player_listening_mode_default")
 
 /** The single source of defaults for every field below -- see [PlayerPrefs]'s own defaults. */
 private val DEFAULTS = PlayerPrefs()
@@ -41,6 +42,7 @@ internal fun Preferences.toPlayerPrefs(): PlayerPrefs = PlayerPrefs(
     holdSpeed = this[KEY_HOLD_SPEED]?.let { raw -> runCatching { HoldSpeed.valueOf(raw) }.getOrNull() }
         ?: DEFAULTS.holdSpeed,
     autoQueueEnabled = this[KEY_AUTO_QUEUE_ENABLED] ?: DEFAULTS.autoQueueEnabled,
+    listeningModeDefault = this[KEY_LISTENING_MODE_DEFAULT] ?: DEFAULTS.listeningModeDefault,
 )
 
 internal fun MutablePreferences.fromPlayerPrefs(prefs: PlayerPrefs) {
@@ -50,6 +52,7 @@ internal fun MutablePreferences.fromPlayerPrefs(prefs: PlayerPrefs) {
     this[KEY_ZOOM_GESTURE_ENABLED] = prefs.zoomGestureEnabled
     this[KEY_HOLD_SPEED] = prefs.holdSpeed.name
     this[KEY_AUTO_QUEUE_ENABLED] = prefs.autoQueueEnabled
+    this[KEY_LISTENING_MODE_DEFAULT] = prefs.listeningModeDefault
 }
 
 @Singleton
