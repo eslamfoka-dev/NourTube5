@@ -118,12 +118,14 @@ fun BrowseScreen(
                     // shows the shared Error state with Retry — not bare text.
                     val initialLoading = isRefreshing && subscriptionsVideos.isEmpty() &&
                         trendingVideos.isEmpty() && errorMessage == null
+                    // Local capture: errorMessage is a delegated property, so it can't smart-cast.
+                    val loadError = errorMessage
                     if (initialLoading) {
                         item { com.nourtube.app.core.ui.components.SkeletonVideoList() }
-                    } else if (errorMessage != null && subscriptionsVideos.isEmpty() && trendingVideos.isEmpty()) {
+                    } else if (loadError != null && subscriptionsVideos.isEmpty() && trendingVideos.isEmpty()) {
                         item {
                             com.nourtube.app.core.ui.components.ErrorState(
-                                message = errorMessage,
+                                message = loadError,
                                 onRetry = viewModel::refresh,
                             )
                         }
