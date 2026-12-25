@@ -36,6 +36,16 @@
     <string name="whatsapp_text_capture_label">NourTube — WhatsApp text status saver</string>
     <string name="whatsapp_text_capture_description">Lets NourTube save WhatsApp text statuses (the coloured-background text posts). WhatsApp never stores these as files, so NourTube reads the text off the screen while you view a status, and only while you view WhatsApp. Nothing is uploaded. Turn this off any time.</string>
     <string name="nav_services">Services</string>
+    <string name="services_group_browser">Browser</string>
+    <string name="services_browser_note">Browse any site and open its videos in NourTube\'s player.</string>
+    <string name="services_group_tiktok">TikTok</string>
+    <string name="services_tiktok_title">TikTok videos</string>
+    <string name="services_tiktok_note">The short vertical videos feed, with download and share.</string>
+    <string name="services_group_smart">Smart services</string>
+    <string name="services_listening_title">Listening Mode</string>
+    <string name="services_listening_note">New videos open as audio only — a black low-power screen that saves battery and data. You can still switch any playing video from the player itself.</string>
+    <string name="services_offline_title">Smart Offline Bundle</string>
+    <string name="services_offline_note">All your downloads in one place — see what is running, paused or failed, and manage everything. Playlists also have a one-tap Download all.</string>
     <string name="services_group_support">Support</string>
     <string name="services_report_title">Report a problem</string>
     <string name="services_report_note">Send the owner a description and a screenshot.</string>
