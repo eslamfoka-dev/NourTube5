@@ -46,16 +46,26 @@ val HoldSpeedOption.multiplier: Float?
 fun HoldSpeedOption.label(): String = multiplier?.let(::formatSpeedLabel) ?: "Off"
 
 /**
- * The sleep-timer row's menu options -- Off/15/30/45 minutes. Session-only, unlike every other
- * settings-sheet row: see [PlayerViewModel.selectSleepTimer]'s class doc for why it's never
- * persisted.
+ * The sleep-timer row's menu options -- Off/15/30/45/60 minutes, plus End of video. Session-only,
+ * unlike every other settings-sheet row: see [PlayerViewModel.selectSleepTimer]'s class doc for
+ * why it's never persisted.
+ *
+ * [END_OF_VIDEO] carries the [SLEEP_TIMER_END_OF_VIDEO] sentinel in [minutes] (a real duration
+ * can't be negative), so the whole feature keeps flowing through the existing
+ * `sleepTimerMinutes: Int?` state instead of growing a second state type.
  */
 enum class SleepTimerOption(val minutes: Int?) {
-    OFF(null), MIN_15(15), MIN_30(30), MIN_45(45),
+    OFF(null), MIN_15(15), MIN_30(30), MIN_45(45), MIN_60(60), END_OF_VIDEO(SLEEP_TIMER_END_OF_VIDEO),
 }
 
-/** Display label for the sleep-timer row/menu, e.g. `"Off"`, `"15 min"`. */
-fun SleepTimerOption.label(): String = minutes?.let { "$it min" } ?: "Off"
+/** Sentinel `minutes` value meaning "pause when the current video ends". */
+const val SLEEP_TIMER_END_OF_VIDEO = -1
+
+/** Display label for the sleep-timer row/menu, e.g. `"Off"`, `"15 min"`, `"End of video"`. */
+fun SleepTimerOption.label(): String = when (this) {
+    SleepTimerOption.END_OF_VIDEO -> "End of video"
+    else -> minutes?.let { "$it min" } ?: "Off"
+}
 
 /** The [SleepTimerOption] matching [minutes] (`null` => [SleepTimerOption.OFF]); falls back to [SleepTimerOption.OFF] for an unrecognized value. */
 fun sleepTimerOptionForMinutes(minutes: Int?): SleepTimerOption =
