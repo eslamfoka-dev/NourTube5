@@ -257,6 +257,11 @@ fun PlayerScreen(
     // repeatEnabled/etc. above.
     autoQueueEnabled: Boolean = false,
     onToggleAutoQueue: () -> Unit = {},
+    // NourTube 5 "Listening Mode" default (persisted in PlayerPrefs, bridged by :app's
+    // PlayerLibraryBridge like the other prefs above): when true, a video that opens here starts
+    // in the audio-only Music player mode. Applied once per player-screen composition, after the
+    // ViewModel's fresh-open reset — see the LaunchedEffect below.
+    listeningModeDefault: Boolean = false,
     // Left-half vertical drag over the video surface reports brightness this way rather than
     // touching the Activity window directly -- :player has no Activity dependency at all. See
     // NourTubeApp.kt's player route for the app-side implementation (mutates the hosting Activity's
@@ -279,6 +284,17 @@ fun PlayerScreen(
     // isBackgroundPlaybackUnlocked was already exposed by PlayerViewModel (Round 2) but never
     // consumed by any UI until now -- see its own class doc.
     val isMusicPlayerMode by viewModel.isMusicPlayerMode.collectAsStateWithLifecycle()
+    // NourTube 5 Listening Mode default: apply the persisted preference once, when this player
+    // screen first reaches Ready. The ViewModel's fresh-open path resets music mode BEFORE it
+    // publishes Ready, so applying here lands after that reset; the flag stops a later manual
+    // switch back to video (or a recomposition) from being overridden.
+    var listeningDefaultApplied by remember { mutableStateOf(false) }
+    LaunchedEffect(uiState, listeningModeDefault) {
+        if (!listeningDefaultApplied && listeningModeDefault && uiState is PlayerUiState.Ready) {
+            if (!viewModel.isMusicPlayerMode.value) viewModel.setMusicPlayerMode(true)
+            listeningDefaultApplied = true
+        }
+    }
     val isBackgroundPlaybackUnlocked by viewModel.isBackgroundPlaybackUnlocked.collectAsStateWithLifecycle()
     val isPopupPlayerUnlocked by viewModel.isPopupPlayerUnlocked.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -1437,7 +1453,7 @@ private fun MusicPlayerCard(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant),
+        modifier = modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
