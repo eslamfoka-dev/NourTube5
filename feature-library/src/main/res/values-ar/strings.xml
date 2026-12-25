@@ -13,6 +13,7 @@
     <string name="lib_liked_videos">الفيديوهات المُعجب بها</string>
     <string name="lib_video_count">%1$d فيديو</string>
     <string name="lib_downloads">التنزيلات</string>
+    <string name="lib_download_all">تنزيل الكل</string>
     <string name="lib_playlists">قوائم التشغيل</string>
     <string name="lib_see_all">عرض الكل</string>
     <string name="lib_new_playlist">قائمة تشغيل جديدة</string>
