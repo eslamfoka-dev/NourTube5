@@ -114,6 +114,20 @@ fun BrowseScreen(
                 else -> PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = viewModel::refresh) {
                     LazyColumn {
                 if (selectedFilter == HomeFilter.ALL) {
+                    // NourTube 5 unified states: first load shows the skeleton, a load failure
+                    // shows the shared Error state with Retry — not bare text.
+                    val initialLoading = isRefreshing && subscriptionsVideos.isEmpty() &&
+                        trendingVideos.isEmpty() && errorMessage == null
+                    if (initialLoading) {
+                        item { com.nourtube.app.core.ui.components.SkeletonVideoList() }
+                    } else if (errorMessage != null && subscriptionsVideos.isEmpty() && trendingVideos.isEmpty()) {
+                        item {
+                            com.nourtube.app.core.ui.components.ErrorState(
+                                message = errorMessage,
+                                onRetry = viewModel::refresh,
+                            )
+                        }
+                    }
                     if (!kidsMode) {
                         item {
                             ChannelCirclesRow(
@@ -128,7 +142,7 @@ fun BrowseScreen(
                         }
                     }
                     val message = errorMessage
-                    if (message != null) {
+                    if (message != null && !initialLoading && (subscriptionsVideos.isNotEmpty() || trendingVideos.isNotEmpty())) {
                         item {
                             Text(
                                 text = message,
@@ -151,15 +165,11 @@ fun BrowseScreen(
                     items(trendingVideos) { video -> HomeVideoCard(video, onVideoClick, onVideoOptions) }
                 } else {
                     if (isFilterLoading) {
-                        item {
-                            CircularProgressIndicator(modifier = Modifier.padding(24.dp))
-                        }
+                        item { com.nourtube.app.core.ui.components.SkeletonVideoList() }
                     } else if (filterVideos.isEmpty()) {
                         item {
-                            Text(
-                                text = stringResource(R.string.browse_nothing_found),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(16.dp),
+                            com.nourtube.app.core.ui.components.EmptyState(
+                                message = stringResource(R.string.browse_nothing_found),
                             )
                         }
                     }
@@ -220,6 +230,7 @@ private fun FilterChipRow(
             FilterChip(
                 selected = selected == filter,
                 onClick = { onSelect(filter) },
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50),
                 label = { Text(stringResource(labelRes)) },
             )
         }
@@ -231,6 +242,7 @@ private fun FilterChipRow(
             FilterChip(
                 selected = false,
                 onClick = onOpenDownloads,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50),
                 label = { Text(stringResource(R.string.browse_downloads)) },
             )
         }
@@ -279,7 +291,7 @@ private fun ChannelCirclesRow(
                 androidx.compose.foundation.layout.Box(
                     modifier = Modifier
                         .size(62.dp)
-                        .border(2.dp, androidx.compose.ui.graphics.Color(0xFFE53935), androidx.compose.foundation.shape.CircleShape)
+                        .border(2.dp, MaterialTheme.colorScheme.primary, androidx.compose.foundation.shape.CircleShape)
                         .padding(4.dp)
                         .clip(androidx.compose.foundation.shape.CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
@@ -312,10 +324,10 @@ private fun ChannelCirclesRow(
                 androidx.compose.foundation.layout.Box(
                     modifier = Modifier
                         .size(62.dp)
-                        .border(2.dp, androidx.compose.ui.graphics.Color(0xFFE53935), androidx.compose.foundation.shape.CircleShape),
+                        .border(2.dp, MaterialTheme.colorScheme.primary, androidx.compose.foundation.shape.CircleShape),
                     contentAlignment = androidx.compose.ui.Alignment.Center,
                 ) {
-                    Text("+", style = MaterialTheme.typography.headlineSmall, color = androidx.compose.ui.graphics.Color(0xFFE53935))
+                    Text("+", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
                 }
                 Text(
                     stringResource(R.string.browse_add_channel),
@@ -357,7 +369,7 @@ private fun ContinueRow(items: List<Pair<Video, Float>>, onVideoClick: (String) 
                             .align(androidx.compose.ui.Alignment.BottomStart)
                             .fillMaxWidth(fraction)
                             .height(4.dp)
-                            .background(androidx.compose.ui.graphics.Color(0xFFE53935)),
+                            .background(MaterialTheme.colorScheme.primary),
                     )
                 }
                 Text(
