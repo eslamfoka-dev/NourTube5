@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -32,9 +33,12 @@ import com.nourtube.app.core.ui.R
 /**
  * The top bar shown on every screen: the "Nour" + "Tube" wordmark with a small "VIP" badge on
  * the left, and a notifications bell, search shortcut, and account circle on the right.
+ * NourTube 5 (Midnight Cinema): the wordmark follows the theme accent instead of the old brand
+ * red, and an optional downloads shortcut appears while a download is active.
  *
  * @param profileInitial One uppercase character shown inside the account circle, e.g. "E".
  * @param showUnseenDot Whether to overlay a small red dot on the bell for unseen notifications.
+ * @param showDownloadsShortcut Whether to show the downloads shortcut (a download is active).
  */
 @Composable
 fun NourTubeTopBar(
@@ -43,6 +47,8 @@ fun NourTubeTopBar(
     onNotificationsClick: () -> Unit,
     onSearchClick: () -> Unit,
     onAccountClick: () -> Unit,
+    showDownloadsShortcut: Boolean = false,
+    onDownloadsClick: () -> Unit = {},
 ) {
     Row(
         modifier = Modifier
@@ -53,10 +59,10 @@ fun NourTubeTopBar(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = "Nour", color = Color(0xFFE53935), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+            Text(text = "Nour", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
             Text(text = "Tube", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
             Spacer(modifier = Modifier.width(6.dp))
-            Text(text = "VIP", color = Color(0xFFFFD54A), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+            Text(text = "VIP", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box {
@@ -71,6 +77,21 @@ fun NourTubeTopBar(
                             .offset(x = (-8).dp, y = 8.dp)
                             .clip(CircleShape)
                             .background(Color.Red),
+                    )
+                }
+            }
+            if (showDownloadsShortcut) {
+                Box {
+                    IconButton(onClick = onDownloadsClick) {
+                        Icon(Icons.Filled.Download, contentDescription = stringResource(R.string.cui_downloads))
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .align(Alignment.TopEnd)
+                            .offset(x = (-8).dp, y = 8.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary),
                     )
                 }
             }
