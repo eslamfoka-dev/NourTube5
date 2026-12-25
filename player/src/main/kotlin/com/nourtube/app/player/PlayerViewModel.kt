@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -575,6 +576,17 @@ class PlayerViewModel @Inject constructor(
         sleepTimerJob?.cancel()
         _sleepTimerMinutes.value = minutes
         if (minutes == null) return
+        if (minutes == SLEEP_TIMER_END_OF_VIDEO) {
+            // "End of video": pause on the player's own ended signal, then clear like a fired
+            // timer. (With an auto-advancing queue the pause lands on the next item's start —
+            // pausing is still the requested outcome: playback stops instead of rolling on.)
+            sleepTimerJob = viewModelScope.launch {
+                playerConnection.playbackEndedSignal().first()
+                playerConnection.pause()
+                _sleepTimerMinutes.value = null
+            }
+            return
+        }
         sleepTimerJob = viewModelScope.launch {
             delay(minutes * MILLIS_PER_MINUTE)
             playerConnection.pause()
