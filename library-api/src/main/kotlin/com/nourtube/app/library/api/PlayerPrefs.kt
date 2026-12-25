@@ -34,6 +34,12 @@ data class PlayerPrefs(
     val zoomGestureEnabled: Boolean = true,
     val holdSpeed: HoldSpeed = HoldSpeed.X3,
     val autoQueueEnabled: Boolean = false,
+    /**
+     * NourTube 5 "Listening Mode" default: when true, a video opened in the player starts in the
+     * audio-only Music player mode. Unlike the sleep timer this is a *preference about future
+     * opens*, not session state, so it persists like the other fields here.
+     */
+    val listeningModeDefault: Boolean = false,
 )
 
 /**
