@@ -215,8 +215,8 @@ private const val ROUTE_LIKED = "liked"
 private const val ROUTE_PLAYLISTS = "playlists"
 private const val ROUTE_PLAYLIST_DETAIL = "playlist/{playlistId}"
 
-/** The 4 bottom-nav tab routes; the app-level top bar is shown only while one of these is current. */
-private val TAB_ROUTES = setOf(ROUTE_HOME, ROUTE_TIKTOK, ROUTE_SUBSCRIPTIONS, ROUTE_LIBRARY, ROUTE_SERVICES)
+/** The 5 bottom-nav tab routes (NourTube 5); the app-level top bar is shown only while one of these is current. */
+private val TAB_ROUTES = setOf(ROUTE_HOME, ROUTE_SUBSCRIPTIONS, ROUTE_LIBRARY, ROUTE_IPTV, ROUTE_SERVICES)
 
 private fun playerRoute(videoId: String) = "player/$videoId"
 
@@ -432,6 +432,9 @@ private fun NourTubeScaffold(
     // Round 6 Task 6's in-app mini-player: a thin projection of the shared PlayerConnection session,
     // shown above the nav bar on every screen except the full player while something is playing.
     val miniPlayerViewModel: MiniPlayerViewModel = hiltViewModel()
+    // NourTube 5: downloads counts for the Library tab badge + the top-bar downloads shortcut.
+    val downloadsBadgeViewModel: DownloadsBadgeViewModel = hiltViewModel()
+    val downloadsBadge by downloadsBadgeViewModel.badge.collectAsStateWithLifecycle()
     val miniPlayerState by miniPlayerViewModel.uiState.collectAsStateWithLifecycle()
     val miniPlayerSkin by hiltViewModel<AppSettingsViewModel>().store.playerSkin.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -677,6 +680,9 @@ private fun NourTubeScaffold(
                     onNotificationsClick = { navController.navigate(ROUTE_NOTIFICATIONS) },
                     onSearchClick = { navController.navigate(ROUTE_SEARCH) },
                     onAccountClick = { showAccountSheet = true },
+                    // NourTube 5: one-tap door to the Download Manager while anything is downloading.
+                    showDownloadsShortcut = downloadsBadge.anyActive,
+                    onDownloadsClick = { navController.navigate(ROUTE_DOWNLOAD_MANAGER) },
                 )
             }
         },
@@ -706,7 +712,7 @@ private fun NourTubeScaffold(
                             accent = com.nourtube.app.accent(miniPlayerSkin),
                         )
                     }
-                    NourTubeBottomBar(navController, currentRoute)
+                    NourTubeBottomBar(navController, currentRoute, downloadsBadge)
                 }
             }
         },
@@ -1366,10 +1372,16 @@ private fun NourTubeScaffold(
                 route = ROUTE_PLAYLIST_DETAIL,
                 arguments = listOf(navArgument("playlistId") { type = NavType.StringType }),
             ) {
+                // NourTube 5 (Smart Offline Bundle): one-tap "download all" for the playlist —
+                // enqueues each video through the same DownloadManager the player uses.
+                val playlistDownloadBridge: PlayerDownloadBridge = hiltViewModel()
                 PlaylistDetailScreen(
                     onVideoClick = { videoId -> openVideo(videoId) },
                     onVideoOptions = videoActionsViewModel::open,
                     onBack = { navController.popBackStack() },
+                    onDownloadAll = { videos ->
+                        videos.forEach { playlistDownloadBridge.downloadFullVideo(it.id, it.title) }
+                    },
                 )
             }
             composable(ROUTE_NOTIFICATIONS) {
@@ -1426,6 +1438,11 @@ private fun NourTubeScaffold(
                 // The tab that replaced Nour TV. Every card opens a route that already existed --
                 // nothing here re-implements a setting or a service, which is what stops the hub
                 // and the Settings screen drifting apart.
+                // NourTube 5: the hub also carries the Browser and TikTok doors (their tabs are
+                // gone), the Listening Mode default switch (bridged from PlayerPrefs), and the
+                // Smart Offline Bundle door into the Download Manager.
+                val servicesLibraryBridge: PlayerLibraryBridge = hiltViewModel()
+                val listeningModeDefault by servicesLibraryBridge.listeningModeDefault.collectAsStateWithLifecycle()
                 com.nourtube.app.services.ServicesScreen(
                     onReportProblem = { navController.navigate(ROUTE_FEEDBACK) },
                     onOpenQrTransfer = { navController.navigate(ROUTE_QR_TRANSFER) },
@@ -1433,6 +1450,11 @@ private fun NourTubeScaffold(
                     onOpenFootball = { navController.navigate(ROUTE_FOOTBALL) },
                     onOpenCast = { navController.navigate(ROUTE_CAST) },
                     onOpenSettingsSection = { navController.navigate(settingsSectionRoute(it)) },
+                    onOpenBrowser = { navController.navigate(ROUTE_BROWSER) },
+                    onOpenTikTok = { navController.navigate(ROUTE_TIKTOK) },
+                    onOpenOfflineBundle = { navController.navigate(ROUTE_DOWNLOAD_MANAGER) },
+                    listeningModeEnabled = listeningModeDefault,
+                    onToggleListeningMode = { servicesLibraryBridge.setListeningModeDefault(it) },
                 )
             }
             composable(
@@ -1535,6 +1557,8 @@ private fun NourTubeScaffold(
                 // Round 5 Task 10's GreenTuber-style "Auto-queue" switch -- same PlayerPrefs-bridged
                 // shape as the five settings-sheet values above.
                 val autoQueueEnabled by libraryBridge.autoQueueEnabled.collectAsStateWithLifecycle()
+                // NourTube 5 Listening Mode default — same PlayerPrefs bridge as autoQueueEnabled.
+                val listeningModeDefault by libraryBridge.listeningModeDefault.collectAsStateWithLifecycle()
                 val context = LocalContext.current
                 val activity = context as? Activity
                 val playerCoroutineScope = rememberCoroutineScope()
@@ -1776,6 +1800,8 @@ private fun NourTubeScaffold(
                     onSelectHoldSpeed = libraryBridge::onSelectHoldSpeed,
                     autoQueueEnabled = autoQueueEnabled,
                     onToggleAutoQueue = libraryBridge::toggleAutoQueue,
+                    // NourTube 5 Listening Mode default (PlayerPrefs via the bridge above).
+                    listeningModeDefault = listeningModeDefault,
                     // The one place :player's left-half vertical drag gesture actually reaches the
                     // Activity: :player itself only ever sees this plain (Float) -> Unit callback,
                     // never the Activity/Window/context it closes over here. A null activity (the
@@ -1928,7 +1954,12 @@ private fun NourTubeScaffold(
 }
 
 @Composable
-private fun NourTubeBottomBar(navController: NavHostController, currentRoute: String?) {
+private fun NourTubeBottomBar(
+    navController: NavHostController,
+    currentRoute: String?,
+    // NourTube 5: live downloads counts, shown as the Library tab's state badge.
+    downloadsBadge: NavBadge = NavBadge(),
+) {
     // ROOT CAUSE (Round 6 Task 1): Home is the graph's *start* destination, so `popUpTo` never
     // actually removes it from the back stack -- `inclusive` defaults to false, so the pop stops
     // just above Home, only clearing whatever secondary/non-tab route(s) sit on top of it (e.g.
@@ -1961,9 +1992,10 @@ private fun NourTubeBottomBar(navController: NavHostController, currentRoute: St
         }
     }
 
-    // Round 26 NOUR bottom bar (see NourNavBar): نور = light. The user picks one of six light styles
-    // in Settings; read it here so switching recomposes the bar instantly. navigateToTab (the
-    // save/restore-state wiring) + currentRoute stay here; NourNavBar is purely presentational.
+    // NourTube 5 floating bar (see NourNavBar): one unified Midnight Cinema bar; the persisted
+    // NavStyle is still read so the Settings plumbing stays live, but every style renders the
+    // same floating bar in this release. navigateToTab (the save/restore-state wiring) +
+    // currentRoute stay here; NourNavBar is purely presentational.
     val settingsVm: AppSettingsViewModel = hiltViewModel()
     val navStyle by settingsVm.store.navStyle.collectAsStateWithLifecycle()
     // Kids mode hides the browser, Live TV and Services from the bar entirely -- a child cannot tap
@@ -1977,9 +2009,9 @@ private fun NourTubeBottomBar(navController: NavHostController, currentRoute: St
     }
     // A secondary screen lights the tab it belongs to, never Home: every IPTV screen (browse,
     // divisions, live, player...) belongs to Live TV; the download manager and its sub-screens
-    // (WhatsApp saver, link download, favourites) belong to Videos. Anything else (Settings,
-    // search, feedback...) lights nothing. Root cause of "Home glows on every screen": an
-    // unmatched route fell through to tab 0 in NourNavBar.activeIndex; now unmatched = no tab lit.
+    // (WhatsApp saver, link download, favourites) plus the Library family (history, playlists...)
+    // belong to Library; the browser, TikTok, football and cast — all opened from Services —
+    // belong to Services. Anything else (Settings, search, feedback...) lights nothing.
     val tabRoute = when (currentRoute) {
         null -> null
         in BOTTOM_BAR_TAB_ROUTES -> currentRoute
@@ -1987,7 +2019,13 @@ private fun NourTubeBottomBar(navController: NavHostController, currentRoute: St
             currentRoute.startsWith(ROUTE_IPTV) -> ROUTE_IPTV
             currentRoute == ROUTE_DOWNLOAD_MANAGER || currentRoute == ROUTE_WHATSAPP ||
                 currentRoute == ROUTE_LINK_DOWNLOAD || currentRoute == ROUTE_LINK_FAVORITES ||
-                currentRoute == ROUTE_DOWNLOADS -> ROUTE_TIKTOK
+                currentRoute == ROUTE_DOWNLOADS || currentRoute == ROUTE_HISTORY ||
+                currentRoute == ROUTE_WATCHED || currentRoute == ROUTE_WATCH_LATER ||
+                currentRoute == ROUTE_LIKED || currentRoute == ROUTE_PLAYLISTS ||
+                currentRoute == ROUTE_PLAYLIST_DETAIL || currentRoute == ROUTE_PHONE_MEDIA -> ROUTE_LIBRARY
+            currentRoute == ROUTE_BROWSER || currentRoute == ROUTE_TIKTOK ||
+                currentRoute == ROUTE_FOOTBALL || currentRoute == ROUTE_CAST ||
+                currentRoute == ROUTE_SETTINGS_SECTION -> ROUTE_SERVICES
             else -> null
         }
     }
@@ -1996,11 +2034,18 @@ private fun NourTubeBottomBar(navController: NavHostController, currentRoute: St
         currentRoute = tabRoute,
         onNavigate = { navigateToTab(it) },
         tabs = visibleTabs.map { route ->
+            val badge = if (route == ROUTE_LIBRARY) downloadsBadge else null
             NourNavTab(
                 route = route,
                 icon = bottomBarIcon(route),
                 label = stringResource(bottomBarLabelRes(route)),
-                contentDescription = bottomBarContentDescription(route),
+                contentDescription = bottomBarContentDescription(route) +
+                    if (badge != null && !badge.isEmpty) {
+                        ", ${badge.running} downloading, ${badge.paused} paused, ${badge.failed} failed"
+                    } else {
+                        ""
+                    },
+                badge = badge,
             )
         },
     )
@@ -2009,31 +2054,33 @@ private fun NourTubeBottomBar(navController: NavHostController, currentRoute: St
 /**
  * The bottom bar, in order — the single source of truth for which destinations have a door there.
  *
- * `nourTv` is deliberately absent. The bar carried **two** TV destinations, Live TV (the real Xtream
- * section) and Nour TV (free iptv-org playlists), and the owner asked for one. Its `ROUTE_NOUR_TV`
- * destination is still registered in the graph, so an existing deep link or a restored back-stack
- * entry still resolves rather than crashing — it simply has no tab any more. `BottomBarTest` pins
- * both halves of that.
+ * NourTube 5 (owner decision 2026-12-25): five tabs — Home, Subscriptions, Library, Live TV,
+ * Services. The Browser and TikTok lost their tabs and live under Services now; Downloads lost
+ * theirs and live at the top of Library (with the state badge). `nourTv` remains deliberately
+ * absent: its `ROUTE_NOUR_TV` destination is still registered in the graph, so an existing deep
+ * link or a restored back-stack entry still resolves rather than crashing — it simply has no tab.
+ * `BottomBarTest` pins both halves of that.
  */
 internal val BOTTOM_BAR_TAB_ROUTES = listOf(
     ROUTE_HOME,
-    ROUTE_BROWSER,
-    ROUTE_TIKTOK,
+    ROUTE_SUBSCRIPTIONS,
+    ROUTE_LIBRARY,
     ROUTE_IPTV,
+    ROUTE_SERVICES,
 )
 
 /** The route Nour TV used to occupy, kept resolvable for old deep links. Asserted by `BottomBarTest`. */
 internal const val LEGACY_NOUR_TV_ROUTE = ROUTE_NOUR_TV
 
 private fun bottomBarIcon(route: String) = when (route) {
-    // NourTube2: letter-shaped icons that spell NOUR: N Home, O Browser, U Videos, R Live TV.
-    ROUTE_TIKTOK -> NourLetterIcons.U
+    // NourTube 5: plain Material icons (the NOUR letter icons went with the old identity).
     ROUTE_SUBSCRIPTIONS -> Icons.Rounded.Subscriptions
     ROUTE_LIBRARY -> Icons.Rounded.VideoLibrary
-    ROUTE_BROWSER -> NourLetterIcons.O
-    ROUTE_IPTV -> NourLetterIcons.R
+    ROUTE_BROWSER -> Icons.Rounded.Public
+    ROUTE_TIKTOK -> Icons.Rounded.MusicVideo
+    ROUTE_IPTV -> Icons.Rounded.LiveTv
     ROUTE_SERVICES -> Icons.Rounded.Apps
-    else -> NourLetterIcons.N
+    else -> Icons.Rounded.Home
 }
 
 private fun bottomBarLabelRes(route: String) = when (route) {
