@@ -76,6 +76,15 @@ fun LibraryScreen(
     var showNewPlaylistDialog by remember { mutableStateOf(false) }
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
+        item {
+            // NourTube 5: Downloads lost their bottom-bar tab and became Library's FIRST section —
+            // this row is their door (the tab badge next door carries the live state counts).
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.lib_downloads)) },
+                leadingContent = { Icon(Icons.Filled.Download, contentDescription = null) },
+                modifier = Modifier.clickable(onClick = onDownloadsClick),
+            )
+        }
         if (recentVideos.isNotEmpty()) {
             item {
                 Text(
@@ -124,13 +133,6 @@ fun LibraryScreen(
                 supportingContent = { Text(stringResource(R.string.lib_video_count, likedCount)) },
                 leadingContent = { Icon(Icons.Filled.ThumbUp, contentDescription = null) },
                 modifier = Modifier.clickable(onClick = onLikedClick),
-            )
-        }
-        item {
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.lib_downloads)) },
-                leadingContent = { Icon(Icons.Filled.Download, contentDescription = null) },
-                modifier = Modifier.clickable(onClick = onDownloadsClick),
             )
         }
         item {
